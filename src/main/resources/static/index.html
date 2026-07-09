@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENGINEER-X AI · by Anant Kumar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e16;
+    --sidebar: #0d1220;
+    --panel: #121828;
+    --panel-2: #161e30;
+    --border: #212a3d;
+    --text: #eef1f8;
+    --text-dim: #8992a8;
+    --text-faint: #565f76;
+
+    --java: #f0a03e;
+    --java-soft: rgba(240,160,62,0.12);
+    --review: #38c6b9;
+    --review-soft: rgba(56,198,185,0.12);
+    --design: #b18aff;
+    --design-soft: rgba(177,138,255,0.12);
+    --coach: #5aa4ff;
+    --coach-soft: rgba(90,164,255,0.12);
+
+    --accent: var(--java);
+    --accent-soft: var(--java-soft);
+    --gradient: linear-gradient(135deg, #6a5cff, #38c6b9);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    width: 268px;
+    flex-shrink: 0;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 22px 20px 18px;
+  }
+
+  .logo-mark {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: var(--gradient);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 15px;
+    color: #0a0e16;
+    flex-shrink: 0;
+  }
+
+  .brand-text .name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 15.5px;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .brand-text .tag {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-top: 1px;
+  }
+
+  .agent-list {
+    padding: 6px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .agent-list-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+    padding: 14px 10px 8px;
+    font-weight: 600;
+  }
+
+  .agent-btn {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .agent-btn:hover { background: var(--panel); }
+
+  .agent-btn.active {
+    background: var(--agent-soft);
+    border-color: var(--agent-color-dim);
+  }
+
+  .agent-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    background: var(--agent-soft-icon);
+  }
+
+  .agent-icon svg { width: 17px; height: 17px; }
+
+  .agent-meta .agent-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .agent-meta .agent-desc {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-top: 1px;
+  }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .credit {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .credit-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--gradient);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    color: #0a0e16;
+    flex-shrink: 0;
+  }
+
+  .credit-text .credit-name {
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .credit-text .credit-role {
+    font-size: 10.5px;
+    color: var(--text-faint);
+  }
+
+  /* ---------- Main ---------- */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    min-width: 0;
+  }
+
+  .topbar {
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+
+  .topbar-icon {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--agent-soft-icon);
+  }
+  .topbar-icon svg { width: 18px; height: 18px; }
+
+  .topbar-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .topbar-subtitle {
+    font-size: 11.5px;
+    color: var(--text-faint);
+    margin-top: 1px;
+  }
+
+  .session-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-faint);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 5px 11px;
+    border-radius: 20px;
+  }
+
+  .chat-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 28px 16px;
+  }
+
+  .chat-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* Welcome state */
+  .welcome {
+    margin: auto;
+    max-width: 560px;
+    text-align: center;
+    padding-top: 8vh;
+  }
+
+  .welcome-icon {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    margin: 0 auto 18px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--agent-soft-icon);
+  }
+  .welcome-icon svg { width: 28px; height: 28px; }
+
+  .welcome h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 21px;
+    margin: 0 0 8px;
+  }
+
+  .welcome p {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin: 0 0 26px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .chip {
+    font-size: 12.5px;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 9px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .chip:hover { border-color: var(--agent-color-dim); background: var(--panel-2); }
+
+  /* Messages */
+  .msg-row {
+    display: flex;
+    gap: 12px;
+    animation: rise 0.25s ease;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg-row.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 30px; height: 30px;
+    border-radius: 9px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .avatar.agent-avatar { background: var(--agent-soft-icon); }
+  .avatar.agent-avatar svg { width: 16px; height: 16px; }
+
+  .avatar.user-avatar {
+    background: var(--gradient);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    color: #0a0e16;
+  }
+
+  .bubble-col { display: flex; flex-direction: column; max-width: 78%; }
+  .msg-row.user .bubble-col { align-items: flex-end; }
+
+  .bubble {
+    padding: 12px 15px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+  }
+
+  .msg-row.agent .bubble {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+  }
+
+  .msg-row.user .bubble {
+    background: var(--agent-color);
+    color: #0a0e16;
+    font-weight: 500;
+    border-top-right-radius: 4px;
+  }
+
+  .msg-row.agent .bubble.error {
+    border-color: #f85149;
+    color: #ff9a94;
+  }
+
+  .typing-dots {
+    display: flex;
+    gap: 4px;
+    padding: 4px 2px;
+  }
+
+  .typing-dots span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text-faint);
+    animation: bounce 1.2s infinite ease-in-out;
+  }
+
+  .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* Composer */
+  .composer-wrap {
+    padding: 14px 28px 22px;
+    flex-shrink: 0;
+  }
+
+  .composer {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 6px 6px 6px 18px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .composer:focus-within {
+    border-color: var(--agent-color-dim);
+    box-shadow: 0 0 0 3px var(--agent-soft);
+  }
+
+  .composer textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: none;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    max-height: 160px;
+    padding: 10px 0;
+  }
+
+  .composer textarea::placeholder { color: var(--text-faint); }
+
+  .send-btn {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--agent-color);
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-bottom: 4px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .send-btn svg { width: 16px; height: 16px; color: #0a0e16; }
+  .send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .send-btn:not(:disabled):hover { transform: scale(1.05); }
+
+  .hint-row {
+    max-width: 760px;
+    margin: 8px auto 0;
+    font-size: 11px;
+    color: var(--text-faint);
+    text-align: center;
+  }
+
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  @media (max-width: 780px) {
+    .sidebar { position: fixed; z-index: 10; transform: translateX(-100%); transition: transform 0.2s; }
+    .sidebar.open { transform: translateX(0); }
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand-row">
+    <div class="logo-mark">X</div>
+    <div class="brand-text">
+      <div class="name">ENGINEER-X AI</div>
+      <div class="tag">Multi-Agent Engineering Assistant</div>
+    </div>
+  </div>
+
+  <div class="agent-list">
+    <div class="agent-list-label">Agents</div>
+    <div id="agentButtons"></div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="credit">
+      <div class="credit-avatar">AK</div>
+      <div class="credit-text">
+        <div class="credit-name">Anant Kumar</div>
+        <div class="credit-role">Java Full Stack Developer</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-icon" id="topbarIcon"></div>
+      <div>
+        <div class="topbar-title" id="topbarTitle"></div>
+        <div class="topbar-subtitle" id="topbarSubtitle"></div>
+      </div>
+    </div>
+    <div class="session-pill" id="sessionPill"></div>
+  </div>
+
+  <div class="chat-scroll">
+    <div class="chat-inner" id="chatInner"></div>
+  </div>
+
+  <div class="composer-wrap">
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="Message ENGINEER-X AI..."></textarea>
+      <button class="send-btn" id="sendBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      </button>
+    </div>
+    <div class="hint-row">Enter to send · Shift + Enter for a new line · Built by Anant Kumar</div>
+  </div>
+</main>
+
+<script>
+  const ICONS = {
+    java: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="M7 4h10l-1 9a4 4 0 0 1-8 0Z"></path><path d="M7 8H5.5a1.5 1.5 0 0 0 0 3H7"></path><path d="M17 8h1.5a1.5 1.5 0 0 1 0 3H17"></path></svg>`,
+    review: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><path d="M9 11l1.5 1.5L14 9"></path></svg>`,
+    design: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>`,
+    coach: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>`,
+  };
+
+  const AGENTS = [
+    {
+      id: 'java-expert', label: 'Java Expert', short: 'java',
+      desc: 'Core Java, Spring Boot & JVM',
+      color: 'var(--java)', colorDim: 'rgba(240,160,62,0.45)', soft: 'var(--java-soft)',
+      icon: ICONS.java,
+      placeholder: 'Ask about Java, Spring Boot, JVM internals...',
+      prompts: [
+        'Difference between HashMap and ConcurrentHashMap?',
+        'Explain Java memory management (Heap vs Stack)',
+        'How does the JVM garbage collector work?'
+      ],
+      welcome: 'Your senior Java engineer for writing, debugging, and optimizing code — from Core Java to Spring Boot internals.'
+    },
+    {
+      id: 'code-reviewer', label: 'Code Reviewer', short: 'review',
+      desc: 'Bugs, security & design review',
+      color: 'var(--review)', colorDim: 'rgba(56,198,185,0.45)', soft: 'var(--review-soft)',
+      icon: ICONS.review,
+      placeholder: 'Paste a code snippet to review...',
+      prompts: [
+        'Review this REST controller for security issues',
+        'Is this method thread-safe?',
+        'How can I refactor this for better maintainability?'
+      ],
+      welcome: 'A structured, pull-request-style review: bugs, security issues, and design feedback on your code.'
+    },
+    {
+      id: 'system-design', label: 'System Design', short: 'design',
+      desc: 'Architecture & scalability',
+      color: 'var(--design)', colorDim: 'rgba(177,138,255,0.45)', soft: 'var(--design-soft)',
+      icon: ICONS.design,
+      placeholder: 'Describe a system you want to design...',
+      prompts: [
+        'Design a URL shortener like bit.ly',
+        'How would you scale a chat app to 1M users?',
+        'Explain CQRS with a real example'
+      ],
+      welcome: 'An architect for designing scalable systems — with honest tradeoffs, not just textbook answers.'
+    },
+    {
+      id: 'interview-coach', label: 'Interview Coach', short: 'coach',
+      desc: 'Mock interviews & scoring',
+      color: 'var(--coach)', colorDim: 'rgba(90,164,255,0.45)', soft: 'var(--coach-soft)',
+      icon: ICONS.coach,
+      placeholder: 'Say "start a mock interview"...',
+      prompts: [
+        'Start a mock interview for a Java fresher role',
+        'Ask me a Spring Boot interview question',
+        'Give me a common HR interview question'
+      ],
+      welcome: 'A technical interviewer who asks one question at a time, scores your answers, and gives real feedback.'
+    },
+  ];
+
+  const state = {
+    activeAgent: AGENTS[0].id,
+    histories: {},
+    sessionIds: {},
+  };
+
+  AGENTS.forEach(a => {
+    state.histories[a.id] = [];
+    state.sessionIds[a.id] = a.id + '-' + Math.random().toString(36).slice(2, 8);
+  });
+
+  const agentButtonsEl = document.getElementById('agentButtons');
+  const chatInner = document.getElementById('chatInner');
+  const input = document.getElementById('input');
+  const sendBtn = document.getElementById('sendBtn');
+  const sessionPill = document.getElementById('sessionPill');
+  const topbarIcon = document.getElementById('topbarIcon');
+  const topbarTitle = document.getElementById('topbarTitle');
+  const topbarSubtitle = document.getElementById('topbarSubtitle');
+
+  function agentById(id) { return AGENTS.find(a => a.id === id); }
+
+  function renderAgentButtons() {
+    agentButtonsEl.innerHTML = '';
+    AGENTS.forEach(a => {
+      const btn = document.createElement('div');
+      btn.className = 'agent-btn' + (a.id === state.activeAgent ? ' active' : '');
+      btn.style.setProperty('--agent-color-dim', a.colorDim);
+      btn.style.setProperty('--agent-soft', a.soft);
+      btn.innerHTML = `
+        <div class="agent-icon" style="color:${a.color}; --agent-soft-icon:${a.soft}; background:${a.soft};">${a.icon}</div>
+        <div class="agent-meta">
+          <div class="agent-name">${a.label}</div>
+          <div class="agent-desc">${a.desc}</div>
+        </div>`;
+      btn.onclick = () => switchAgent(a.id);
+      agentButtonsEl.appendChild(btn);
+    });
+  }
+
+  function applyAgentTheme(agent) {
+    const root = document.documentElement;
+    root.style.setProperty('--agent-color', agent.color);
+    root.style.setProperty('--agent-color-dim', agent.colorDim);
+    root.style.setProperty('--agent-soft', agent.soft);
+    root.style.setProperty('--agent-soft-icon', agent.soft);
+  }
+
+  function switchAgent(agentId) {
+    state.activeAgent = agentId;
+    const agent = agentById(agentId);
+    applyAgentTheme(agent);
+
+    topbarIcon.style.color = agent.color;
+    topbarIcon.innerHTML = agent.icon;
+    topbarTitle.textContent = agent.label;
+    topbarSubtitle.textContent = agent.desc;
+    sessionPill.textContent = 'session · ' + state.sessionIds[agentId];
+    input.placeholder = agent.placeholder;
+
+    renderAgentButtons();
+    renderMessages();
+  }
+
+  function renderMessages() {
+    const agent = agentById(state.activeAgent);
+    const history = state.histories[state.activeAgent];
+    chatInner.innerHTML = '';
+
+    if (history.length === 0) {
+      const welcome = document.createElement('div');
+      welcome.className = 'welcome';
+      welcome.innerHTML = `
+        <div class="welcome-icon" style="color:${agent.color}; background:${agent.soft};">${agent.icon}</div>
+        <h2>${agent.label}</h2>
+        <p>${agent.welcome}</p>
+        <div class="chips">
+          ${agent.prompts.map(p => `<div class="chip">${p}</div>`).join('')}
+        </div>`;
+      chatInner.appendChild(welcome);
+      welcome.querySelectorAll('.chip').forEach((chip, i) => {
+        chip.onclick = () => {
+          input.value = agent.prompts[i];
+          autoGrow();
+          input.focus();
+        };
+      });
+      return;
+    }
+
+    history.forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'msg-row ' + m.role;
+
+      const avatar = document.createElement('div');
+      if (m.role === 'agent') {
+        avatar.className = 'avatar agent-avatar';
+        avatar.style.color = agent.color;
+        avatar.innerHTML = agent.icon;
+      } else {
+        avatar.className = 'avatar user-avatar';
+        avatar.textContent = 'You';
+        avatar.style.fontSize = '10px';
+      }
+
+      const col = document.createElement('div');
+      col.className = 'bubble-col';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble' + (m.error ? ' error' : '');
+
+      if (m.loading) {
+        bubble.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+      } else {
+        bubble.textContent = m.text;
+      }
+
+      col.appendChild(bubble);
+      row.appendChild(avatar);
+      row.appendChild(col);
+      chatInner.appendChild(row);
+    });
+
+    requestAnimationFrame(() => {
+      chatInner.parentElement.scrollTop = chatInner.parentElement.scrollHeight;
+    });
+  }
+
+  async function sendMessage() {
+    const text = input.value.trim();
+    if (!text) return;
+
+    const agentId = state.activeAgent;
+    const history = state.histories[agentId];
+
+    history.push({ role: 'user', text });
+    const loadingMsg = { role: 'agent', text: '', loading: true };
+    history.push(loadingMsg);
+    input.value = '';
+    autoGrow();
+    renderMessages();
+    setSending(true);
+
+    try {
+      const res = await fetch(`/api/agents/${agentId}/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId: state.sessionIds[agentId], message: text })
+      });
+
+      const idx = history.indexOf(loadingMsg);
+
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        history[idx] = { role: 'agent', text: errBody.message || `Request failed (HTTP ${res.status})`, error: true };
+      } else {
+        const data = await res.json();
+        history[idx] = { role: 'agent', text: data.reply };
+      }
+    } catch (err) {
+      const idx = history.indexOf(loadingMsg);
+      history[idx] = { role: 'agent', text: 'Could not reach the server. Is the Spring Boot app still running on port 8080?', error: true };
+    }
+
+    setSending(false);
+    renderMessages();
+    input.focus();
+  }
+
+  function setSending(isSending) {
+    sendBtn.disabled = isSending;
+  }
+
+  function autoGrow() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+  }
+
+  input.addEventListener('input', autoGrow);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+  sendBtn.addEventListener('click', sendMessage);
+
+  renderAgentButtons();
+  switchAgent(state.activeAgent);
+</script>
+
+</body>
+</html>
