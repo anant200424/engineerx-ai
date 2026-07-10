@@ -6,34 +6,35 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Wires up the Google Gemini chat model that every agent in this project
- * shares. All four agents (Java Expert, Code Reviewer, System Design,
- * Interview Coach) reuse this single bean - they differ only in their
- * system prompt and their own chat memory, not in which model they call.
- */
+import java.util.ArrayList;
+import java.util.List;
+
 @Configuration
 public class AiConfig {
 
-    // Read from application.properties, which in turn reads the
-    // GEMINI_API_KEY environment variable. Never hardcode the key here.
     @Value("${gemini.api.key}")
     private String apiKey;
 
-    @Value("${gemini.model.name:gemini-2.5-flash}")
-    private String modelName;
+    @Value("${gemini.model.names:gemini-2.5-flash,gemini-2.0-flash,gemini-2.0-flash-lite}")
+    private String modelNamesCsv;
 
     @Value("${gemini.temperature:0.4}")
     private Double temperature;
 
     @Bean
     public ChatModel chatModel() {
-        return GoogleAiGeminiChatModel.builder()
-                .apiKey(apiKey)
-                .modelName(modelName)
-                .temperature(temperature)
-                .maxRetries(2)
-                .logRequestsAndResponses(false)
-                .build();
+        List<ChatModel> chain = new ArrayList<>();
+        for (String name : modelNamesCsv.split(",")) {
+            String trimmed = name.trim();
+            if (trimmed.isEmpty()) continue;
+            chain.add(GoogleAiGeminiChatModel.builder()
+                    .apiKey(apiKey)
+                    .modelName(trimmed)
+                    .temperature(temperature)
+                    .maxRetries(1)
+                    .logRequestsAndResponses(false)
+                    .build());
+        }
+        return new FallbackChatModel(chain);
     }
 }

@@ -9,11 +9,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/**
- * Catches exceptions thrown anywhere in the controller layer and turns
- * them into a consistent JSON error body instead of a default Spring
- * whitelabel error page or a raw stack trace.
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -22,12 +17,41 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AiServiceException.class)
     public ResponseEntity<ErrorResponse> handleAiServiceException(AiServiceException ex) {
         log.error("AI service call failed: {}", ex.getMessage(), ex);
+
+        if (isQuotaExhausted(ex)) {
+            ErrorResponse body = ErrorResponse.of(
+                    HttpStatus.TOO_MANY_REQUESTS.value(),
+                    "FREE_TIER_QUOTA_EXCEEDED",
+                    "This is a free-tier demo, and all backup AI models have hit today's request limit. " +
+                    "Please try again in a few minutes, or check back after the daily quota resets."
+            );
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(body);
+        }
+
         ErrorResponse body = ErrorResponse.of(
                 HttpStatus.BAD_GATEWAY.value(),
                 "AI_SERVICE_ERROR",
                 "The AI agent could not complete the request. " + ex.getMessage()
         );
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(body);
+    }
+
+    private boolean isQuotaExhausted(Throwable ex) {
+        Throwable current = ex;
+        int depth = 0;
+        while (current != null && depth < 10) {
+            String name = current.getClass().getSimpleName();
+            String msg = current.getMessage() == null ? "" : current.getMessage();
+            if (name.contains("RateLimit")
+                    || msg.contains("RESOURCE_EXHAUSTED")
+                    || msg.contains("429")
+                    || msg.contains("quota")) {
+                return true;
+            }
+            current = current.getCause();
+            depth++;
+        }
+        return false;
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
