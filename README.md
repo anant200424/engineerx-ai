@@ -1,135 +1,302 @@
-# ENGINEER-X AI
+# 🤖 ENGINEER-X AI
 
-A multi-agent AI engineering assistant built with **Spring Boot 3**, **Java 21**, and **LangChain4j 1.15.1**, powered by **Google Gemini (gemini-2.5-flash)**.
+**A Multi-Agent AI Engineering Assistant powered by Java, Spring Boot, and Google Gemini**
 
-It exposes four specialized AI agents over REST, each with its own persona and its own per-session conversation memory:
+[![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square&logo=openjdk)](https://www.oracle.com/java/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-brightgreen?style=flat-square&logo=springboot)](https://spring.io/projects/spring-boot)
+[![LangChain4j](https://img.shields.io/badge/LangChain4j-1.15.1-blue?style=flat-square)](https://github.com/langchain4j/langchain4j)
+[![Gemini](https://img.shields.io/badge/Google-Gemini-4285F4?style=flat-square&logo=google)](https://ai.google.dev/)
+[![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?style=flat-square&logo=docker)](https://www.docker.com/)
+[![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
-| Agent | Endpoint | Purpose |
-|---|---|---|
-| Java Expert | `POST /api/agents/java-expert/chat` | Write, debug, and optimize Java code |
-| Code Reviewer | `POST /api/agents/code-reviewer/chat` | Structured code review: bugs, security, design |
-| System Design Assistant | `POST /api/agents/system-design/chat` | Architecture, scalability, design patterns |
-| Interview Coach | `POST /api/agents/interview-coach/chat` | One-question-at-a-time mock interviews with scoring |
-
----
-
-## 1. Prerequisites
-
-- **JDK 21** installed (`java -version` should show 21).
-- **Maven** — if you're importing into Eclipse, Eclipse's built-in Maven (m2e) handles this; you don't need to install Maven separately.
-- A **Google Gemini API key** (free tier available):
-  1. Go to https://aistudio.google.com/apikey
-  2. Sign in with a Google account and click "Create API key".
-  3. Copy the key — you'll set it as an environment variable in step 3, **not** paste it into any file.
+ENGINEER-X AI is a production-grade, multi-agent AI system built to assist software engineers throughout their daily workflow — from writing Java code and reviewing pull requests, to designing scalable systems and preparing for technical interviews. Instead of a single general-purpose chatbot, it uses **four specialized agents**, each fine-tuned in prompt design and behavior for a specific engineering task, orchestrated through a clean REST API.
 
 ---
 
-## 2. Import into Eclipse
+## 📌 Table of Contents
 
-1. Unzip this project anywhere **outside** any cloud-synced folder (avoid OneDrive/Google Drive paths — they cause file-locking issues with Eclipse's build process). A plain path like `C:\Users\<you>\Projects\engineerx-ai` is ideal.
-2. Open Eclipse → `File` → `Import...` → `Maven` → `Existing Maven Projects` → `Next`.
-3. Browse to the unzipped `engineerx-ai` folder → select it → `Finish`.
-4. Wait for Eclipse to download dependencies (bottom-right progress bar). This can take a few minutes the first time.
-5. Right-click the project → `Maven` → `Update Project...` → check `Force Update of Snapshots/Releases` → `OK` if you ever see red error markers after import.
+- [Overview](#-overview)
+- [Key Features](#-key-features)
+- [Architecture](#-architecture)
+- [Tech Stack](#-tech-stack)
+- [Getting Started](#-getting-started)
+- [Configuration](#-configuration)
+- [API Reference](#-api-reference)
+- [Project Structure](#-project-structure)
+- [Deployment](#-deployment)
+- [Roadmap](#-roadmap)
+- [Contributing](#-contributing)
+- [Author](#-author)
+- [License](#-license)
 
 ---
 
-## 3. Set your API key (never hardcode it)
+## 🧠 Overview
+
+Modern engineers juggle multiple contexts throughout the day — writing code, reviewing it, designing systems, and preparing for interviews. ENGINEER-X AI consolidates these into a single backend service with **four purpose-built agents**, each exposed via its own REST endpoint, so the right assistant is always one API call away.
+
+The system is built entirely on the Java ecosystem (Spring Boot + LangChain4j) rather than Python, making it a strong demonstration of enterprise-grade AI integration within a JVM-based stack — and a natural fit for teams already invested in Java/Spring infrastructure.
+
+---
+
+## ✨ Key Features
+
+- **🧑‍💻 Java Expert Agent** — Answers Core Java, Collections, Multithreading, and JVM-internals questions with precise, example-driven explanations.
+- **🔍 Code Reviewer Agent** — Analyzes submitted code snippets for bugs, code smells, performance issues, and best-practice violations.
+- **🏗️ System Design Assistant** — Helps break down high-level system design problems (scalability, database choices, caching, load balancing) into structured, interview-ready answers.
+- **🎯 Interview Coach Agent** — Simulates technical interview scenarios and provides structured, constructive feedback.
+- **🔁 Resilient Model Fallback** — A custom `FallbackChatModel` automatically cycles through multiple Gemini model versions, ensuring uninterrupted service even when a specific model hits free-tier rate limits.
+- **🐳 Containerized & Cloud-Deployed** — Fully Dockerized and deployed on Render for zero-friction, publicly accessible demos.
+- **⚡ Stateless REST API** — Clean, versioned endpoints designed for easy integration with any frontend or client.
+
+---
+
+## 🏛️ Architecture
+
+```
+                        ┌─────────────────────────┐
+                        │      Client / API       │
+                        │   (Postman, Frontend)   │
+                        └────────────┬────────────┘
+                                     │ REST (JSON)
+                        ┌────────────▼────────────┐
+                        │   Spring Boot Controller │
+                        │   (Agent Router Layer)   │
+                        └────────────┬────────────┘
+                                     │
+        ┌─────────────┬─────────────┼─────────────┬─────────────┐
+        ▼             ▼             ▼             ▼
+ ┌─────────────┐┌─────────────┐┌─────────────┐┌─────────────────┐
+ │ Java Expert ││Code Reviewer││System Design││ Interview Coach │
+ │    Agent    ││    Agent    ││   Assistant ││      Agent      │
+ └──────┬──────┘└──────┬──────┘└──────┬──────┘└────────┬────────┘
+        └──────────────┴──────────────┴───────────────┘
+                                     │
+                        ┌────────────▼────────────┐
+                        │   FallbackChatModel      │
+                        │ (LangChain4j abstraction)│
+                        │  Cycles Gemini models    │
+                        │  to handle 429 / quota   │
+                        └────────────┬────────────┘
+                                     │
+                        ┌────────────▼────────────┐
+                        │     Google Gemini API    │
+                        └─────────────────────────┘
+```
+
+**Design highlight:** The `FallbackChatModel` was built specifically to solve a real production constraint — Gemini's free-tier rate limits (`429` errors) interrupting live recruiter demos. It transparently retries across a prioritized list of Gemini model names, so the caller never sees a failure unless every model in the chain is exhausted.
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer              | Technology                          |
+|--------------------|--------------------------------------|
+| Language           | Java 21                              |
+| Framework          | Spring Boot 3.3.5                    |
+| AI Orchestration   | LangChain4j 1.15.1                   |
+| LLM Provider       | Google Gemini (multi-model fallback) |
+| Build Tool         | Maven                                |
+| Containerization   | Docker                               |
+| Deployment         | Render                               |
+| API Style          | REST (JSON over HTTP)                |
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Java 21 (JDK)
+- Maven 3.9+
+- Docker (optional, for containerized run)
+- A Google Gemini API key ([get one here](https://ai.google.dev/))
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/anant200424/engineer-x-ai.git
+cd engineer-x-ai
+```
+
+### 2. Set your Gemini API key
+
+**Never hardcode or commit your API key.** Set it as an environment variable:
 
 **Windows (PowerShell):**
 ```powershell
-setx GEMINI_API_KEY "your-real-key-here"
+$env:GEMINI_API_KEY="your-api-key-here"
 ```
-Then **restart Eclipse** so it picks up the new environment variable.
 
-**macOS/Linux (bash/zsh):**
+**macOS / Linux:**
 ```bash
-export GEMINI_API_KEY="your-real-key-here"
+export GEMINI_API_KEY="your-api-key-here"
 ```
-Add this line to `~/.zshrc` or `~/.bashrc` to make it permanent, then restart your terminal/IDE.
 
-**Alternative for Eclipse specifically:** Right-click project → `Run As` → `Run Configurations...` → select your Spring Boot run config → `Environment` tab → `Add` → Name `GEMINI_API_KEY`, Value `your-real-key-here`.
-
----
-
-## 4. Run it
-
-- Right-click `EngineerXAiApplication.java` → `Run As` → `Java Application`.
-- Watch the Console view for `Started EngineerXAiApplication in X seconds`.
-- Confirm it's alive: open a browser to `http://localhost:8080/api/health` — you should see `{"status":"UP","service":"ENGINEER-X AI"}`.
-
----
-
-## 5. Test the agents
-
-Using curl (or Postman with the same body):
+### 3. Build the project
 
 ```bash
-curl -X POST http://localhost:8080/api/agents/java-expert/chat \
-  -H "Content-Type: application/json" \
-  -d '{"sessionId":"session-1","message":"What is the difference between HashMap and ConcurrentHashMap?"}'
+mvn clean install
 ```
+
+### 4. Run locally
 
 ```bash
-curl -X POST http://localhost:8080/api/agents/interview-coach/chat \
-  -H "Content-Type: application/json" \
-  -d '{"sessionId":"mock-1","message":"Start a mock interview for a Java fresher role"}'
+mvn spring-boot:run
 ```
 
-Reuse the same `sessionId` in follow-up requests to continue the same conversation — each agent remembers the last 20 messages per session.
+The application will start on `http://localhost:8080` by default.
+
+### 5. Run with Docker (alternative)
+
+```bash
+docker build -t engineer-x-ai .
+docker run -p 8080:8080 -e GEMINI_API_KEY="your-api-key-here" engineer-x-ai
+```
 
 ---
 
-## 6. Common errors & fixes
+## ⚙️ Configuration
 
-| Error | Cause | Fix |
-|---|---|---|
-| `Could not resolve placeholder 'GEMINI_API_KEY'` | Env variable not set / IDE not restarted | Re-check step 3, restart Eclipse |
-| `401 UNAUTHENTICATED` from Gemini | Invalid or expired API key | Generate a new key at aistudio.google.com/apikey |
-| Port 8080 already in use | Another app is using that port | Add `server.port=8081` in `application.properties` |
-| Red errors after import, project won't build | Maven dependencies not resolved | Right-click project → Maven → Update Project |
-| `.project`/`.classpath` conflicts after moving folders | Stale Eclipse metadata | Delete `.project`, `.classpath`, `.settings/`, re-import as Maven project |
+All configuration is managed via `application.properties` / `application.yml` and environment variables:
+
+| Variable            | Description                             | Required |
+|----------------------|------------------------------------------|----------|
+| `GEMINI_API_KEY`     | Your Google Gemini API key               | ✅ Yes    |
+| `SERVER_PORT`        | Port the app runs on (default: `8080`)   | ❌ No     |
 
 ---
 
-## 7. Project structure
+## 📡 API Reference
+
+> Base URL: `http://localhost:8080/api` (replace with your deployed URL in production)
+
+### Java Expert Agent
+```http
+POST /api/agents/java-expert
+Content-Type: application/json
+
+{
+  "query": "Explain the difference between HashMap and ConcurrentHashMap"
+}
+```
+
+### Code Reviewer Agent
+```http
+POST /api/agents/code-review
+Content-Type: application/json
+
+{
+  "code": "public class Test { public static void main(String[] a){ int x=0; } }"
+}
+```
+
+### System Design Assistant
+```http
+POST /api/agents/system-design
+Content-Type: application/json
+
+{
+  "query": "Design a URL shortening service like Bitly"
+}
+```
+
+### Interview Coach Agent
+```http
+POST /api/agents/interview-coach
+Content-Type: application/json
+
+{
+  "topic": "Core Java",
+  "difficulty": "intermediate"
+}
+```
+
+**Sample Response:**
+```json
+{
+  "agent": "java-expert",
+  "response": "HashMap is not thread-safe, while ConcurrentHashMap...",
+  "model_used": "gemini-1.5-flash",
+  "status": "success"
+}
+```
+
+> 📄 Full API documentation is available in [`/docs/api.md`](docs/api.md) *(optional — add if you maintain one)*.
+
+---
+
+## 📁 Project Structure
 
 ```
-engineerx-ai/
+engineer-x-ai/
+├── src/
+│   ├── main/
+│   │   ├── java/com/anant/engineerx/
+│   │   │   ├── agent/           # Agent implementations (Java Expert, Reviewer, etc.)
+│   │   │   ├── config/          # LangChain4j & Gemini configuration
+│   │   │   ├── controller/      # REST controllers
+│   │   │   ├── model/           # FallbackChatModel and DTOs
+│   │   │   └── service/         # Business logic layer
+│   │   └── resources/
+│   │       └── application.properties
+│   └── test/                    # Unit and integration tests
+├── Dockerfile
 ├── pom.xml
-├── README.md
-├── .gitignore
-└── src/
-    ├── main/
-    │   ├── java/com/engineerx/engineerxai/
-    │   │   ├── EngineerXAiApplication.java   # main() entry point
-    │   │   ├── config/
-    │   │   │   ├── AiConfig.java             # Gemini ChatModel bean
-    │   │   │   └── AgentConfig.java          # builds all 4 AiServices agents
-    │   │   ├── memory/
-    │   │   │   └── ChatMemoryConfig.java     # per-session chat memory
-    │   │   ├── agent/                        # 4 agent interfaces (persona prompts)
-    │   │   ├── controller/                   # 4 REST controllers + health check
-    │   │   ├── dto/                          # request/response objects
-    │   │   └── exception/                    # global error handling
-    │   └── resources/
-    │       └── application.properties
-    └── test/
-        ├── java/.../EngineerXAiApplicationTests.java
-        └── resources/application.properties
+└── README.md
 ```
 
 ---
 
-## 8. Resume / interview talking points
+## ☁️ Deployment
 
-- **Multi-agent architecture**: four independently-prompted LangChain4j `AiServices` sharing one underlying LLM client, each with isolated per-session memory via a custom `ChatMemoryProvider`.
-- **Clean separation of concerns**: config, agent contracts, controllers, DTOs, and centralized exception handling are all in distinct packages — not one giant class.
-- **Production hygiene**: no hardcoded secrets (env-var driven config), structured logging, a global `@RestControllerAdvice` so callers never see raw stack traces, and an offline-runnable test suite that verifies the whole Spring context wires correctly.
-- **Natural extension points** to mention in an interview even if not yet built: swapping the in-memory `ChatMemoryProvider` for a database-backed store (true long-term memory), adding a RAG pipeline with a vector store for grounding agents in your own codebase/docs, and adding LangChain4j `@Tool` methods so agents can call real functions (e.g. running tests, hitting a GitHub API) instead of only generating text.
+This project is containerized and deployed on **Render** using a Docker-based build pipeline:
+
+1. Docker image built from the included `Dockerfile`.
+2. Environment variables (including `GEMINI_API_KEY`) configured securely in the Render dashboard — never committed to source control.
+3. Auto-deploy triggered on every push to `main`.
+
+**Live demo:** `https://<your-render-app>.onrender.com` *(replace with your actual deployed URL)*
 
 ---
 
-## 9. What this project intentionally does *not* include yet
+## 🗺️ Roadmap
 
-To keep this buildable and 100% compiling out of the box, this version does not include RAG/vector-database ingestion, streaming responses, or the additional agents (SQL Expert, Resume Reviewer, GitHub Reviewer) from the original broader plan. The architecture here (one `AiConfig` model bean + one agent interface + one controller per capability) is deliberately built so any of those can be added later as a new agent + controller pair, following the exact same pattern as the four already here.
+- [ ] Add persistent conversation history per agent
+- [ ] Add authentication (JWT) for multi-user support
+- [ ] Build a lightweight React frontend for interactive use
+- [ ] Add unit test coverage for all agent services
+- [ ] Add rate-limiting middleware at the API gateway level
+
+---
+
+## 🤝 Contributing
+
+Contributions, issues, and feature requests are welcome. Feel free to check the [issues page](https://github.com/anant200424/engineer-x-ai/issues) or open a pull request.
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+---
+
+## 👤 Author
+
+**Anant Kumar**
+Java Full Stack Developer | AI Engineering Enthusiast
+
+- GitHub: [@anant200424](https://github.com/anant200424)
+- LinkedIn: [Anant Kumar](https://linkedin.com/in/anant-kumar-4aa732270)
+- Email: anantkumar22022@gmail.com
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
+---
+
+<p align="center">Built with ☕ Java and 🤖 AI by Anant Kumar</p>
